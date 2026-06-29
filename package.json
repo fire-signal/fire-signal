@@ -72,7 +72,7 @@
     ]
   },
   "dependencies": {
-    "commander": "^12.1.0",
+    "commander": "^15.0.0",
     "handlebars": "^4.7.9",
     "nodemailer": "^9.0.1",
     "yaml": "^2.9.0"
@@ -98,6 +98,6 @@
     "vitest": "^4.1.9"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
   }
 }

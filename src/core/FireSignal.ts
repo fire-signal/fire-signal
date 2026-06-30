@@ -899,7 +899,16 @@ export class FireSignal {
       );
     }
 
-    const response = await this.platformPost<{ results?: Record<string, any> }>(
+    interface FlagResultPayload {
+      enabled?: boolean;
+      variant?: string;
+      value?: unknown;
+      reason?: string;
+    }
+
+    const response = await this.platformPost<{
+      results?: Record<string, FlagResultPayload>;
+    }>(
       '/v1/flags/evaluate',
       {
         flags: [key],
@@ -962,8 +971,7 @@ export class FireSignal {
       if (!processed.toLowerCase().startsWith('fire://')) continue;
 
       const fireProvider = this.providers.get('fire') as
-        | FireProvider
-        | undefined;
+        FireProvider | undefined;
       if (!fireProvider) continue;
 
       const parsed = fireProvider.parseUrl(processed);

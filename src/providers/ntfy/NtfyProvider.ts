@@ -103,7 +103,7 @@ export class NtfyProvider extends BaseProvider {
 
     // Add title if present
     if (message.title) {
-      const hasNonAscii = /[^\x00-\x7F]/.test(message.title);
+      const hasNonAscii = /[\u0080-\uFFFF]/.test(message.title);
       if (hasNonAscii) {
         headers['X-Title'] = Buffer.from(message.title).toString('base64');
         headers['X-Encoding'] = 'base64';

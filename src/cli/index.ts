@@ -347,9 +347,12 @@ function handleDryRun(
         payload.wouldSendTo = `https://${result.parsed.hostname}/hooks/${result.parsed.segments[0]}`;
         break;
       case 'mailto':
-      case 'mailtos':
-        payload.wouldSendTo = `SMTP: ${result.parsed.hostname} → ${result.parsed.params.to}`;
+      case 'mailtos': {
+        const to = result.parsed.params.to;
+        const toStr = Array.isArray(to) ? to.join(', ') : (to ?? '');
+        payload.wouldSendTo = `SMTP: ${result.parsed.hostname} → ${toStr}`;
         break;
+      }
       default:
         payload.wouldSendTo = `${schema}://${result.parsed.hostname}${result.parsed.path ? '/' + result.parsed.path : ''}`;
     }

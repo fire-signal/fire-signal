@@ -6,6 +6,7 @@ import {
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
 import { getHttpErrorDescription } from '../../utils/http-errors';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * Discord Webhook Provider.
@@ -130,7 +131,7 @@ export class DiscordWebhookProvider extends BaseProvider {
 
         response = await fetch(webhookUrl, {
           method: 'POST',
-          headers: { 'User-Agent': 'fire-signal/0.1.0' },
+          headers: { 'User-Agent': FS_USER_AGENT },
           body: formData,
         });
       } else {
@@ -139,7 +140,7 @@ export class DiscordWebhookProvider extends BaseProvider {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'User-Agent': 'fire-signal/0.1.0',
+            'User-Agent': FS_USER_AGENT,
           },
           body: JSON.stringify(payload),
         });

@@ -5,6 +5,7 @@ import {
   FSParsedUrl,
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * Twilio Provider - SMS and WhatsApp messages via Twilio.
@@ -113,7 +114,7 @@ export class TwilioProvider extends BaseProvider {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: `Basic ${authHeader}`,
-            'User-Agent': 'fire-signal/0.1.0',
+            'User-Agent': FS_USER_AGENT,
           },
           body: formData.toString(),
         });

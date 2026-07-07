@@ -6,6 +6,7 @@ import {
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
 import { getHttpErrorDescription } from '../../utils/http-errors';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * JSON Webhook Provider - Generic JSON POST webhook.
@@ -76,7 +77,7 @@ export class JsonWebhookProvider extends BaseProvider {
         method,
         headers: {
           'Content-Type': contentType,
-          'User-Agent': 'fire-signal/0.1.0',
+          'User-Agent': FS_USER_AGENT,
         },
         body,
       });

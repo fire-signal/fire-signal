@@ -5,6 +5,7 @@ import {
   FSParsedUrl,
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * ntfy Provider - Self-hosted push notifications.
@@ -98,7 +99,7 @@ export class NtfyProvider extends BaseProvider {
     const url = `${protocol}://${parsed.hostname}${port}/${topic}`;
 
     const headers: Record<string, string> = {
-      'User-Agent': 'fire-signal/0.1.0',
+      'User-Agent': FS_USER_AGENT,
     };
 
     // Add title if present

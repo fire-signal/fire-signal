@@ -19,13 +19,14 @@ import { createConsoleLogger, LogLevel, silentLogger } from '../utils/logger';
 import { readStdinIfEmpty } from '../utils/stdin';
 import { validateFSUrl } from '../core/UrlValidator';
 import { FSProviderResult } from '../providers/base/Provider';
+import { FS_VERSION } from '../version';
 
 const program = new Command();
 
 program
   .name('fire-signal')
   .description('Unified notification CLI for Node/TypeScript')
-  .version('0.2.0')
+  .version(FS_VERSION)
   .option('-t, --title <title>', 'Notification title/subject')
   .option('-b, --body <body>', 'Notification body; if absent, reads from stdin')
   .option(

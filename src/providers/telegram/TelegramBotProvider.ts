@@ -6,6 +6,7 @@ import {
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
 import { getHttpErrorDescription } from '../../utils/http-errors';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * Telegram Bot Provider.
@@ -89,7 +90,7 @@ export class TelegramBotProvider extends BaseProvider {
 
           await fetch(docUrl, {
             method: 'POST',
-            headers: { 'User-Agent': 'fire-signal/0.1.0' },
+            headers: { 'User-Agent': FS_USER_AGENT },
             body: formData,
           });
         }
@@ -121,7 +122,7 @@ export class TelegramBotProvider extends BaseProvider {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'fire-signal/0.1.0',
+          'User-Agent': FS_USER_AGENT,
         },
         body: JSON.stringify(payload),
       });

@@ -1,5 +1,7 @@
 import type { FSMessage } from '../../core/Message';
 import { getHttpErrorDescription } from '../../utils/http-errors';
+import { httpRequest } from '../../utils/http';
+import { DEFAULT_PROVIDER_CONFIG, FSProviderConfig } from './ProviderConfig';
 
 /**
  * Represents a parsed notification URL.
@@ -65,6 +67,10 @@ export interface FSProvider {
   parseUrl(raw: string): FSParsedUrl;
   /** Sends a notification message. */
   send(message: FSMessage, ctx: FSProviderContext): Promise<FSProviderResult>;
+  /**
+   * Optional configuration (timeout/retries) applied by FireSignal.
+   */
+  configure?(config: Partial<FSProviderConfig>): void;
 }
 
 /**
@@ -74,20 +80,77 @@ export abstract class BaseProvider implements FSProvider {
   abstract readonly id: string;
   abstract readonly schemas: string[];
 
+  private config?: Partial<FSProviderConfig>;
+
   abstract parseUrl(raw: string): FSParsedUrl;
   abstract send(
     message: FSMessage,
     ctx: FSProviderContext
   ): Promise<FSProviderResult>;
 
+  /**
+   * Applies provider configuration (timeout/retries).
+   * Called by FireSignal when `providerConfig` is set.
+   */
+  configure(config?: Partial<FSProviderConfig>): void {
+    this.config = config;
+  }
+
+  /**
+   * Executes an HTTP request with timeout and retry support.
+   *
+   * Uses DEFAULT_PROVIDER_CONFIG merged with instance config
+   * and per-call overrides.
+   */
+  protected async httpFetch(
+    url: string,
+    init: RequestInit = {},
+    overrides: Partial<FSProviderConfig> = {}
+  ): Promise<{ response: Response; attempts: number }> {
+    const merged = { ...DEFAULT_PROVIDER_CONFIG, ...this.config, ...overrides };
+    const {
+      timeout,
+      retries,
+      retryDelay,
+      backoffMultiplier,
+      maxRetryDelay,
+      retryableStatuses,
+    } = merged;
+    return httpRequest(url, init, {
+      timeout,
+      retries,
+      retryDelay,
+      backoffMultiplier,
+      maxRetryDelay,
+      retryableStatuses,
+    });
+  }
+
   /** Creates a success result. */
-  protected success(raw?: unknown): FSProviderResult {
-    return { success: true, providerId: this.id, raw };
+  protected success(raw?: unknown, attempts?: number): FSProviderResult {
+    return {
+      success: true,
+      providerId: this.id,
+      raw,
+      attempts,
+      retried: attempts ? attempts > 1 : undefined,
+    };
   }
 
   /** Creates a failure result. */
-  protected failure(error: Error, raw?: unknown): FSProviderResult {
-    return { success: false, providerId: this.id, error, raw };
+  protected failure(
+    error: Error,
+    raw?: unknown,
+    attempts?: number
+  ): FSProviderResult {
+    return {
+      success: false,
+      providerId: this.id,
+      error,
+      raw,
+      attempts,
+      retried: attempts ? attempts > 1 : undefined,
+    };
   }
 
   /**
@@ -97,20 +160,26 @@ export abstract class BaseProvider implements FSProvider {
    * @param providerName - Display name for the provider (e.g., "Discord", "Slack")
    * @param response - The HTTP Response object
    * @param responseText - Optional response body text
+   * @param attempts - Number of request attempts made
    */
   protected async httpFailure(
     providerName: string,
     response: Response,
-    responseText?: string
+    responseText?: string,
+    attempts?: number
   ): Promise<FSProviderResult> {
     const text = responseText ?? (await response.text().catch(() => ''));
     const errorDetails = text.trim() || response.statusText || '';
     const errorDesc = getHttpErrorDescription(response.status, errorDetails);
-    return this.failure(new Error(`${providerName}: ${errorDesc}`), {
-      status: response.status,
-      statusText: response.statusText,
-      text,
-    });
+    return this.failure(
+      new Error(`${providerName}: ${errorDesc}`),
+      {
+        status: response.status,
+        statusText: response.statusText,
+        text,
+      },
+      attempts
+    );
   }
 
   /** Gets the first value from a param that may be an array. */

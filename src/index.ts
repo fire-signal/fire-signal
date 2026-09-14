@@ -76,6 +76,9 @@ export type { TaggedUrl } from './config/tags';
 
 export { createConsoleLogger, silentLogger } from './utils/logger';
 export { withRetry, sleep } from './utils/retry';
+export { httpRequest } from './utils/http';
+export type { FSHttpRequestOptions, FSHttpResult } from './utils/http';
+export { redactUrl } from './utils/redact';
 export {
   validateMessage,
   validateUrls,

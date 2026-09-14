@@ -25,3 +25,6 @@ coverage/
 .env
 .env.local
 .env.*.local
+
+# Local git worktrees
+.worktrees/

@@ -92,7 +92,7 @@ export class GotifyProvider extends BaseProvider {
     }
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -102,11 +102,11 @@ export class GotifyProvider extends BaseProvider {
       });
 
       if (!response.ok) {
-        return this.httpFailure('Gotify', response);
+        return this.httpFailure('Gotify', response, undefined, attempts);
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

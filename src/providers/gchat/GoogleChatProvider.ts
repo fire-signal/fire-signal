@@ -91,7 +91,7 @@ export class GoogleChatProvider extends BaseProvider {
     const payload: Record<string, unknown> = { text };
 
     try {
-      const response = await fetch(webhookUrl, {
+      const { response, attempts } = await this.httpFetch(webhookUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -101,11 +101,11 @@ export class GoogleChatProvider extends BaseProvider {
       });
 
       if (!response.ok) {
-        return this.httpFailure('Google Chat', response);
+        return this.httpFailure('Google Chat', response, undefined, attempts);
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

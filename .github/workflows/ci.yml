@@ -33,11 +33,14 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Lint
+        run: pnpm lint
+
       - name: Build
         run: pnpm build
 
-      - name: Test
-        run: pnpm test:run
+      - name: Test with coverage
+        run: pnpm exec vitest run --coverage
 
   notify:
     name: Notify

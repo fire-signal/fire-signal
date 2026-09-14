@@ -225,15 +225,18 @@ async function runCLI(urls: string[], options: CLIOptions): Promise<void> {
   const fsignal = new FireSignal({
     urls: allUrls,
     logger,
+    providerConfig: {
+      timeout: parseInt(options.timeout ?? '30000', 10),
+      retries: parseInt(options.retries ?? '0', 10),
+    },
   });
-
-  // Parse timeout and retries
-  const timeout = parseInt(options.timeout ?? '30000', 10);
-  const retries = parseInt(options.retries ?? '0', 10);
 
   // Log config if verbose
   if (options.verbose) {
-    logger(`Timeout: ${timeout}ms, Retries: ${retries}`, 'debug');
+    logger(
+      `Timeout: ${options.timeout ?? '30000'}ms, Retries: ${options.retries ?? '0'}`,
+      'debug'
+    );
   }
 
   // Send notifications

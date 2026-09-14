@@ -101,7 +101,7 @@ export class SlackWebhookProvider extends BaseProvider {
     if (iconUrl) payload.icon_url = iconUrl;
 
     try {
-      const response = await fetch(webhookUrl, {
+      const { response, attempts } = await this.httpFetch(webhookUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -117,15 +117,19 @@ export class SlackWebhookProvider extends BaseProvider {
           response.status,
           errorDetails
         );
-        return this.failure(new Error(`Slack: ${errorDesc}`), {
-          status: response.status,
-          statusText: response.statusText,
-          text,
-        });
+        return this.failure(
+          new Error(`Slack: ${errorDesc}`),
+          {
+            status: response.status,
+            statusText: response.statusText,
+            text,
+          },
+          attempts
+        );
       }
 
       const text = await response.text();
-      return this.success({ response: text });
+      return this.success({ response: text }, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

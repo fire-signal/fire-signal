@@ -82,7 +82,7 @@ export class FireProvider extends BaseProvider {
     const apiUrl = `${protocol}://${host}/v1/send`;
 
     try {
-      const response = await fetch(apiUrl, {
+      const { response, attempts } = await this.httpFetch(apiUrl, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -112,7 +112,8 @@ export class FireProvider extends BaseProvider {
               status: response.status,
               statusText: response.statusText,
               text: errorText,
-            }
+            },
+            attempts
           );
         }
 
@@ -125,7 +126,8 @@ export class FireProvider extends BaseProvider {
               status: response.status,
               statusText: response.statusText,
               text: errorText,
-            }
+            },
+            attempts
           );
         }
 
@@ -138,15 +140,16 @@ export class FireProvider extends BaseProvider {
               status: response.status,
               statusText: response.statusText,
               text: errorText,
-            }
+            },
+            attempts
           );
         }
 
-        return this.httpFailure('Fire Platform', response, errorText);
+        return this.httpFailure('Fire Platform', response, errorText, attempts);
       }
 
       const data = await response.json();
-      return this.success(data);
+      return this.success(data, attempts);
     } catch (error) {
       const err = error instanceof Error ? error : new Error(String(error));
 

@@ -109,7 +109,7 @@ export class TwilioProvider extends BaseProvider {
       formData.append('Body', message.body);
 
       try {
-        const response = await fetch(url, {
+        const { response } = await this.httpFetch(url, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

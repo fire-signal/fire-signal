@@ -139,18 +139,18 @@ export class NtfyProvider extends BaseProvider {
     }
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method: 'POST',
         headers,
         body: message.body,
       });
 
       if (!response.ok) {
-        return this.httpFailure('ntfy', response);
+        return this.httpFailure('ntfy', response, undefined, attempts);
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

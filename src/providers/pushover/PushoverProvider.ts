@@ -111,7 +111,7 @@ export class PushoverProvider extends BaseProvider {
     }
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -121,11 +121,11 @@ export class PushoverProvider extends BaseProvider {
       });
 
       if (!response.ok) {
-        return this.httpFailure('Pushover', response);
+        return this.httpFailure('Pushover', response, undefined, attempts);
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

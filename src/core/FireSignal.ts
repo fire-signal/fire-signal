@@ -7,7 +7,10 @@ import {
   ResilienceError,
 } from './errors';
 import type { FSProvider, FSProviderResult } from '../providers/base/Provider';
+import type { FSProviderConfig } from '../providers/base/ProviderConfig';
 import { createDefaultProviders } from '../providers';
+import { redactUrl } from '../utils/redact';
+import { validateMessage } from '../utils/validation';
 import { loadFSConfig, FSConfigEntry } from '../config/ConfigLoader';
 import { loadUrlsFromEnv, loadConfigPathsFromEnv } from '../config/env';
 import { filterByTags, TaggedUrl } from '../config/tags';
@@ -60,6 +63,11 @@ export interface FireSignalOptions {
   urls?: string[];
   /** Custom providers to register (in addition to built-in ones). */
   providers?: FSProvider[];
+  /**
+   * Default configuration applied to all built-in providers.
+   * Controls per-request timeout and retry behavior.
+   */
+  providerConfig?: Partial<FSProviderConfig>;
   /** Logger function for debugging. */
   logger?: LoggerFn;
   /**
@@ -236,6 +244,7 @@ export class FireSignal {
   private configPaths: string[];
   private configLoaded = false;
   private onErrorConfig?: FSOnErrorConfig;
+  private providerConfig?: Partial<FSProviderConfig>;
   private templateManager: TemplateManager = new TemplateManager();
   private resilienceManager?: ResilienceManager;
   private mode: 'enabled' | 'disabled' | 'dryRun' = 'enabled';
@@ -299,6 +308,7 @@ export class FireSignal {
 
     this.configPaths = options.configPaths ?? [];
     this.onErrorConfig = options.onError;
+    this.providerConfig = options.providerConfig;
 
     if (!options.skipDefaultProviders) {
       for (const provider of createDefaultProviders()) {
@@ -308,6 +318,12 @@ export class FireSignal {
 
     for (const provider of options.providers ?? []) {
       this.registerProvider(provider);
+    }
+
+    if (this.providerConfig) {
+      for (const provider of this.providers.values()) {
+        provider.configure?.(this.providerConfig);
+      }
     }
 
     if (options.urls) {
@@ -396,7 +412,7 @@ export class FireSignal {
     for (const url of urls) {
       if (url?.trim()) {
         this.entries.push({ url: url.trim(), tags });
-        this.logger(`Added URL: ${url}`, 'debug');
+        this.logger(`Added URL: ${redactUrl(url.trim())}`, 'debug');
       }
     }
   }
@@ -564,6 +580,8 @@ export class FireSignal {
     if (this.mode === 'disabled') {
       return results;
     }
+
+    validateMessage(message);
 
     const urls = filterByTags(this.entries, options.tags);
 

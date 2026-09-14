@@ -99,7 +99,7 @@ export class MattermostProvider extends BaseProvider {
     if (iconUrl) payload.icon_url = iconUrl;
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -109,11 +109,11 @@ export class MattermostProvider extends BaseProvider {
       });
 
       if (!response.ok) {
-        return this.httpFailure('Mattermost', response);
+        return this.httpFailure('Mattermost', response, undefined, attempts);
       }
 
       const responseData = await response.text().catch(() => '');
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

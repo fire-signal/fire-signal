@@ -73,7 +73,7 @@ export class JsonWebhookProvider extends BaseProvider {
     });
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method,
         headers: {
           'Content-Type': contentType,
@@ -89,15 +89,19 @@ export class JsonWebhookProvider extends BaseProvider {
           response.status,
           errorDetails
         );
-        return this.failure(new Error(`JSON Webhook: ${errorDesc}`), {
-          status: response.status,
-          statusText: response.statusText,
-          text,
-        });
+        return this.failure(
+          new Error(`JSON Webhook: ${errorDesc}`),
+          {
+            status: response.status,
+            statusText: response.statusText,
+            text,
+          },
+          attempts
+        );
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

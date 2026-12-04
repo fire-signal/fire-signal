@@ -21,6 +21,7 @@ import {
   createConsoleLogger,
 } from '../utils/logger';
 import { FireProvider } from '../providers/fire/FireProvider';
+import { isLocalHost } from '../utils/host';
 
 /**
  * Context passed to onError handlers.
@@ -1003,13 +1004,10 @@ export class FireSignal {
 
       if (!apiKey || !host) continue;
 
-      const isLocalHost =
-        parsed.hostname?.includes('localhost') ||
-        parsed.hostname === '127.0.0.1';
       return {
         apiKey,
         host,
-        protocol: isLocalHost ? 'http' : 'https',
+        protocol: isLocalHost(parsed.hostname) ? 'http' : 'https',
       };
     }
 

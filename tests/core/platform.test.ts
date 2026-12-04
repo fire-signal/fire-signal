@@ -90,6 +90,15 @@ describe('platform: target resolution', () => {
     expect(calls[0].url).toBe(`${origin}/v1/customers/identify`);
   });
 
+  it.each(['localhost.example.com', 'my-localhost-proxy.net'])(
+    'keeps https for %s, which only contains "localhost"',
+    async (host) => {
+      const { calls } = stubFetch(jsonResponse(200));
+      await platform({}, `fire://fp_live_key@${host}`).identify('u1');
+      expect(calls[0].url).toBe(`https://${host}/v1/customers/identify`);
+    }
+  );
+
   it('selects the fire:// url matching the given tags', async () => {
     const { calls } = stubFetch(jsonResponse(200));
     const fire = new FireSignal({ logLevel: 'silent' });

@@ -48,7 +48,10 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+      # tsup 9 requires Node >= 22.18 to build. The 22.12 job checks the
+      # lib's runtime minimum (tests run on src), so it skips the build.
       - name: Build
+        if: matrix.node-version != '22.12'
         run: pnpm build
 
       - name: Test with coverage
@@ -71,7 +74,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22.12'
+          node-version: '24.x'
           cache: pnpm
 
       - name: Install dependencies

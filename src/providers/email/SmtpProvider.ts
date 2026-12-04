@@ -158,15 +158,11 @@ export class SmtpProvider extends BaseProvider {
     }
 
     try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const info: SentMessageInfo = await transporter.sendMail(mailOptions);
       return this.success({
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         messageId: String(info.messageId ?? ''),
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        accepted: info.accepted as string[] | undefined,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        rejected: info.rejected as string[] | undefined,
+        accepted: info.accepted,
+        rejected: info.rejected,
       });
     } catch (error) {
       return this.failure(

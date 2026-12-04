@@ -15,8 +15,8 @@ importers:
         specifier: ^4.7.10
         version: 4.7.10
       nodemailer:
-        specifier: ^9.1.0
-        version: 9.1.1
+        specifier: ^10.6.3
+        version: 10.6.3
       yaml:
         specifier: ^2.9.0
         version: 2.9.0
@@ -1854,9 +1854,9 @@ packages:
   neo-async@2.6.2:
     resolution: {integrity: sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==}
 
-  nodemailer@9.1.1:
-    resolution: {integrity: sha512-izw9mVKFix6YSnC9eLgV6g1opl9DUlRio9ZNcq+Wu9Ujn2UwF+8Nl0B8nz22kEC+CTZCvinkxwJ0DeFbb6NwcQ==}
-    engines: {node: '>=6.0.0'}
+  nodemailer@10.6.3:
+    resolution: {integrity: sha512-Dv3Q5hYfKOhVzrs6NeJDJm29wurE9pgoVLu7u/o7yvyRQxh1TFTVMPmBtgAZA7SS3SP2nC3RcwMf7vgxlyc21g==}
+    engines: {node: '>=20.0.0'}
 
   nwsapi@2.2.24:
     resolution: {integrity: sha512-7YRhZ3jS45LwmSCT4b2sVFHt/WuovaktDU07QrtOBY2PXskss5a9jfmR9jptyumwXST+rFjrmppMY1KT/yn35A==}
@@ -3989,7 +3989,7 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  nodemailer@9.1.1: {}
+  nodemailer@10.6.3: {}
 
   nwsapi@2.2.24:
     optional: true

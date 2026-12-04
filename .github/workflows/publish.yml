@@ -14,19 +14,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # pnpm version comes from package.json "packageManager".
-      # standalone: pnpm 11 needs Node >= 22.13, but we test the 22.12 minimum.
+      # pnpm version comes from package.json "packageManager"
       - name: Install pnpm
         uses: pnpm/action-setup@v6
-        with:
-          standalone: true
 
-      # No dependency cache here on purpose: release builds start clean
-      - name: Use Node.js 22
+      # Node 24 here (not the 22.12 minimum CI tests on): npm trusted
+      # publishing needs Node >= 22.14 and npm >= 11.5.1.
+      # No registry-url: it writes an .npmrc expecting NODE_AUTH_TOKEN,
+      # and we authenticate through OIDC instead of a token.
+      # No dependency cache here on purpose: release builds start clean.
+      - name: Use Node.js 24
         uses: actions/setup-node@v7
         with:
-          node-version: '22.12'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '24.x'
+
+      - name: Check npm supports trusted publishing
+        run: |
+          v="$(npm --version)"
+          echo "npm $v"
+          node -e '
+            const [a, b, c] = process.argv[1].split(".").map(Number);
+            const ok = a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1)));
+            if (!ok) { console.log(`::error::npm ${process.argv[1]} is too old for trusted publishing (needs >= 11.5.1)`); process.exit(1); }
+          ' "$v"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -34,7 +44,7 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # Authenticates via OIDC (trusted publisher configured on npmjs.com
+      # for this repo + publish.yml); provenance is attached automatically.
       - name: Publish to npm
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

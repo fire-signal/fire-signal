@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: true
+
+overrides:
+  # Dev-only: vitest -> jsdom -> ws. Drop once jsdom/vitest pull >= 8.23.0.
+  ws: '>=8.23.0'

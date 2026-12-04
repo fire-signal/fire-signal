@@ -42,7 +42,10 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # eslint 10 requires Node >= 22.13; lint is a dev-tool gate, so it
+      # runs on the newer job only (22.12 still runs typecheck and tests).
       - name: Lint
+        if: matrix.node-version != '22.12'
         run: pnpm lint
 
       - name: Format check

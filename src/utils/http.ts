@@ -135,7 +135,7 @@ export async function httpRequest(
 }
 
 function getRetryAfterMs(response: Response): number | undefined {
-  let header: string | null = null;
+  let header: string | null;
   try {
     header = response.headers?.get('retry-after') ?? null;
   } catch {

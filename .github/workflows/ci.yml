@@ -20,9 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # pnpm version comes from package.json "packageManager"
+      # pnpm version comes from package.json "packageManager".
+      # standalone: pnpm 11 needs Node >= 22.13, but we test the 22.12 minimum.
       - name: Install pnpm
         uses: pnpm/action-setup@v6
+        with:
+          standalone: true
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v7
@@ -62,6 +65,8 @@ jobs:
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
+        with:
+          standalone: true
 
       - name: Setup Node.js
         uses: actions/setup-node@v7

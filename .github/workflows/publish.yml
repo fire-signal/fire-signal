@@ -14,9 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # pnpm version comes from package.json "packageManager"
+      # pnpm version comes from package.json "packageManager".
+      # standalone: pnpm 11 needs Node >= 22.13, but we test the 22.12 minimum.
       - name: Install pnpm
         uses: pnpm/action-setup@v6
+        with:
+          standalone: true
 
       # No dependency cache here on purpose: release builds start clean
       - name: Use Node.js 22

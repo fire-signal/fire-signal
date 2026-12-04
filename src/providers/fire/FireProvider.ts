@@ -74,15 +74,21 @@ export class FireProvider extends BaseProvider {
       );
     }
 
-    // Auto-detect protocol: localhost/127.0.0.1 uses http, others use https
+    // Auto-detect protocol: localhost/127.0.0.1 uses http, others use https.
+    // Match exactly: `includes('localhost')` also matched hosts like
+    // localhost.example.com, which would send the API key over plain HTTP.
+    const normalizedHost = hostname.toLowerCase();
     const isLocalHost =
-      hostname.includes('localhost') || hostname === '127.0.0.1';
+      normalizedHost === 'localhost' ||
+      normalizedHost.endsWith('.localhost') ||
+      normalizedHost === '127.0.0.1' ||
+      normalizedHost === '::1';
     const protocol = isLocalHost ? 'http' : 'https';
     const host = port ? `${hostname}:${port}` : hostname;
     const apiUrl = `${protocol}://${host}/v1/send`;
 
     try {
-      const response = await fetch(apiUrl, {
+      const { response, attempts } = await this.httpFetch(apiUrl, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -112,7 +118,8 @@ export class FireProvider extends BaseProvider {
               status: response.status,
               statusText: response.statusText,
               text: errorText,
-            }
+            },
+            attempts
           );
         }
 
@@ -125,7 +132,8 @@ export class FireProvider extends BaseProvider {
               status: response.status,
               statusText: response.statusText,
               text: errorText,
-            }
+            },
+            attempts
           );
         }
 
@@ -138,15 +146,16 @@ export class FireProvider extends BaseProvider {
               status: response.status,
               statusText: response.statusText,
               text: errorText,
-            }
+            },
+            attempts
           );
         }
 
-        return this.httpFailure('Fire Platform', response, errorText);
+        return this.httpFailure('Fire Platform', response, errorText, attempts);
       }
 
       const data = await response.json();
-      return this.success(data);
+      return this.success(data, attempts);
     } catch (error) {
       const err = error instanceof Error ? error : new Error(String(error));
 

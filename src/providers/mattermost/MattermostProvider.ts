@@ -5,6 +5,7 @@ import {
   FSParsedUrl,
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * Mattermost Provider - Incoming webhooks.
@@ -98,21 +99,21 @@ export class MattermostProvider extends BaseProvider {
     if (iconUrl) payload.icon_url = iconUrl;
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'fire-signal/0.1.0',
+          'User-Agent': FS_USER_AGENT,
         },
         body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
-        return this.httpFailure('Mattermost', response);
+        return this.httpFailure('Mattermost', response, undefined, attempts);
       }
 
       const responseData = await response.text().catch(() => '');
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

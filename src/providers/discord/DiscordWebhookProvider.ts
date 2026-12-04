@@ -6,6 +6,7 @@ import {
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
 import { getHttpErrorDescription } from '../../utils/http-errors';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * Discord Webhook Provider.
@@ -95,10 +96,30 @@ export class DiscordWebhookProvider extends BaseProvider {
     if (username) payload.username = username;
     if (tts === 'true') payload.tts = true;
 
-    try {
-      let response: Response;
+    if (content && content.length > 2000) {
+      return this.failure(
+        new Error(
+          `Discord content exceeds 2000 char limit (${content.length} chars)`
+        )
+      );
+    }
 
+    if (embeds.length > 0) {
+      const description = (embeds[0] as { description?: string })
+        .description as string;
+      if (description && description.length > 4096) {
+        return this.failure(
+          new Error(
+            `Discord embed description exceeds 4096 char limit (${description.length} chars)`
+          )
+        );
+      }
+    }
+
+    try {
       // Check if we have attachments
+      let httpResult: { response: Response; attempts: number };
+
       if (message.attachments && message.attachments.length > 0) {
         // Use multipart form-data for attachments
         const formData = new FormData();
@@ -119,7 +140,7 @@ export class DiscordWebhookProvider extends BaseProvider {
             blob = new Blob([buffer], { type: att.contentType });
           } else if (att.url) {
             // Fetch from URL
-            const fetchRes = await fetch(att.url);
+            const { response: fetchRes } = await this.httpFetch(att.url);
             blob = await fetchRes.blob();
           } else {
             continue;
@@ -128,22 +149,24 @@ export class DiscordWebhookProvider extends BaseProvider {
           formData.append(`files[${i}]`, blob, att.name ?? `file${i}`);
         }
 
-        response = await fetch(webhookUrl, {
+        httpResult = await this.httpFetch(webhookUrl, {
           method: 'POST',
-          headers: { 'User-Agent': 'fire-signal/0.1.0' },
+          headers: { 'User-Agent': FS_USER_AGENT },
           body: formData,
         });
       } else {
         // No attachments, use JSON
-        response = await fetch(webhookUrl, {
+        httpResult = await this.httpFetch(webhookUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'User-Agent': 'fire-signal/0.1.0',
+            'User-Agent': FS_USER_AGENT,
           },
           body: JSON.stringify(payload),
         });
       }
+
+      const { response, attempts } = httpResult;
 
       if (!response.ok) {
         const text = await response.text().catch(() => '');
@@ -152,14 +175,18 @@ export class DiscordWebhookProvider extends BaseProvider {
           response.status,
           errorDetails
         );
-        return this.failure(new Error(`Discord: ${errorDesc}`), {
-          status: response.status,
-          statusText: response.statusText,
-          text,
-        });
+        return this.failure(
+          new Error(`Discord: ${errorDesc}`),
+          {
+            status: response.status,
+            statusText: response.statusText,
+            text,
+          },
+          attempts
+        );
       }
 
-      return this.success({ status: response.status });
+      return this.success({ status: response.status }, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

@@ -6,6 +6,7 @@ import {
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
 import { getHttpErrorDescription } from '../../utils/http-errors';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * Rocket.Chat Webhook Provider.
@@ -85,11 +86,11 @@ export class RocketChatWebhookProvider extends BaseProvider {
     if (emoji) payload.emoji = emoji;
 
     try {
-      const response = await fetch(webhookUrl, {
+      const { response, attempts } = await this.httpFetch(webhookUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'fire-signal/0.1.0',
+          'User-Agent': FS_USER_AGENT,
         },
         body: JSON.stringify(payload),
       });
@@ -102,15 +103,19 @@ export class RocketChatWebhookProvider extends BaseProvider {
           response.status,
           errorDetails
         );
-        return this.failure(new Error(`Rocket.Chat: ${errorDesc}`), {
-          status: response.status,
-          statusText: response.statusText,
-          text,
-        });
+        return this.failure(
+          new Error(`Rocket.Chat: ${errorDesc}`),
+          {
+            status: response.status,
+            statusText: response.statusText,
+            text,
+          },
+          attempts
+        );
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

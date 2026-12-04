@@ -1,6 +1,6 @@
 {
   "name": "fire-signal",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "One call. Every channel. Zero hassle. Send notifications to Discord, Rocket.Chat, Slack, Telegram, Email, WhatsApp, SMS and more.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -14,11 +14,17 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.mjs",
+      "require": "./dist/cli.js"
     }
   },
   "files": [
     "dist",
-    "bin"
+    "bin",
+    "assets"
   ],
   "scripts": {
     "build": "tsup",
@@ -72,31 +78,32 @@
     ]
   },
   "dependencies": {
-    "commander": "^12.1.0",
-    "handlebars": "^4.7.8",
-    "nodemailer": "^6.9.16",
-    "yaml": "^2.6.1"
+    "commander": "^15.0.0",
+    "handlebars": "^4.7.10",
+    "nodemailer": "^10.6.3",
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.2.0",
-    "@commitlint/config-conventional": "^20.2.0",
-    "@types/node": "^22.10.2",
-    "@types/nodemailer": "^6.4.17",
-    "@typescript-eslint/eslint-plugin": "^8.18.0",
-    "@typescript-eslint/parser": "^8.18.0",
-    "@vitest/coverage-v8": "^4.0.16",
+    "@commitlint/cli": "^21.1.0",
+    "@commitlint/config-conventional": "^21.1.0",
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^22.20.0",
+    "@types/nodemailer": "^8.0.1",
+    "@typescript-eslint/eslint-plugin": "^8.62.0",
+    "@typescript-eslint/parser": "^8.62.0",
+    "@vitest/coverage-v8": "^4.1.9",
     "eslint": "^9.16.0",
-    "eslint-config-prettier": "^9.1.0",
+    "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
-    "prettier": "^3.4.2",
+    "prettier": "^3.9.1",
     "tsup": "^8.3.5",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2",
-    "typescript-eslint": "^8.50.0",
-    "vitest": "^4.0.16"
+    "tsx": "^4.22.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.62.0",
+    "vitest": "^4.1.9"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
   }
 }

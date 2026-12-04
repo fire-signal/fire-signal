@@ -19,13 +19,14 @@ import { createConsoleLogger, LogLevel, silentLogger } from '../utils/logger';
 import { readStdinIfEmpty } from '../utils/stdin';
 import { validateFSUrl } from '../core/UrlValidator';
 import { FSProviderResult } from '../providers/base/Provider';
+import { FS_VERSION } from '../version';
 
 const program = new Command();
 
 program
   .name('fire-signal')
   .description('Unified notification CLI for Node/TypeScript')
-  .version('0.2.0')
+  .version(FS_VERSION)
   .option('-t, --title <title>', 'Notification title/subject')
   .option('-b, --body <body>', 'Notification body; if absent, reads from stdin')
   .option(
@@ -224,15 +225,18 @@ async function runCLI(urls: string[], options: CLIOptions): Promise<void> {
   const fsignal = new FireSignal({
     urls: allUrls,
     logger,
+    providerConfig: {
+      timeout: parseInt(options.timeout ?? '30000', 10),
+      retries: parseInt(options.retries ?? '0', 10),
+    },
   });
-
-  // Parse timeout and retries
-  const timeout = parseInt(options.timeout ?? '30000', 10);
-  const retries = parseInt(options.retries ?? '0', 10);
 
   // Log config if verbose
   if (options.verbose) {
-    logger(`Timeout: ${timeout}ms, Retries: ${retries}`, 'debug');
+    logger(
+      `Timeout: ${options.timeout ?? '30000'}ms, Retries: ${options.retries ?? '0'}`,
+      'debug'
+    );
   }
 
   // Send notifications
@@ -347,9 +351,12 @@ function handleDryRun(
         payload.wouldSendTo = `https://${result.parsed.hostname}/hooks/${result.parsed.segments[0]}`;
         break;
       case 'mailto':
-      case 'mailtos':
-        payload.wouldSendTo = `SMTP: ${result.parsed.hostname} → ${result.parsed.params.to}`;
+      case 'mailtos': {
+        const to = result.parsed.params.to;
+        const toStr = Array.isArray(to) ? to.join(', ') : (to ?? '');
+        payload.wouldSendTo = `SMTP: ${result.parsed.hostname} → ${toStr}`;
         break;
+      }
       default:
         payload.wouldSendTo = `${schema}://${result.parsed.hostname}${result.parsed.path ? '/' + result.parsed.path : ''}`;
     }

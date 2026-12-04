@@ -135,11 +135,7 @@ export class FSPlatformError extends FSError {
   constructor(
     message: string,
     public readonly category:
-      | 'auth'
-      | 'validation'
-      | 'transient'
-      | 'network'
-      | 'configuration',
+      'auth' | 'validation' | 'transient' | 'network' | 'configuration',
     public readonly statusCode?: number,
     public readonly retryable: boolean = false,
     public readonly details?: string

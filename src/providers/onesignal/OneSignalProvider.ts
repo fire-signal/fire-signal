@@ -5,6 +5,7 @@ import {
   FSParsedUrl,
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * OneSignal Provider - Push notifications via OneSignal.
@@ -167,22 +168,22 @@ export class OneSignalProvider extends BaseProvider {
     }
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Basic ${apiKey}`,
-          'User-Agent': 'fire-signal/0.1.0',
+          'User-Agent': FS_USER_AGENT,
         },
         body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
-        return this.httpFailure('OneSignal', response);
+        return this.httpFailure('OneSignal', response, undefined, attempts);
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

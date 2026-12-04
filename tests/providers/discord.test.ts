@@ -75,6 +75,66 @@ describe('DiscordWebhookProvider', () => {
       expect(result.success).toBe(false);
     });
 
+    it('should retry on retryable failure when configured', async () => {
+      provider.configure({ retries: 2, retryDelay: 1 });
+      const fetchSpy = vi
+        .fn()
+        .mockResolvedValueOnce(new Response('', { status: 500 }))
+        .mockResolvedValueOnce(new Response('', { status: 200 }));
+      vi.stubGlobal('fetch', fetchSpy);
+
+      const parsed = provider.parseUrl('discord://123456/abcdef');
+      const result = await provider.send(
+        { title: 'Test', body: 'Hello' },
+        { parsed, url: 'discord://123456/abcdef' }
+      );
+
+      expect(result.success).toBe(true);
+      expect(result.attempts).toBe(2);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not retry on 400', async () => {
+      provider.configure({ retries: 2, retryDelay: 1 });
+      const fetchSpy = vi
+        .fn()
+        .mockResolvedValue(new Response('', { status: 400 }));
+      vi.stubGlobal('fetch', fetchSpy);
+
+      const parsed = provider.parseUrl('discord://123456/abcdef');
+      const result = await provider.send(
+        { title: 'Test', body: 'Hello' },
+        { parsed, url: 'discord://123456/abcdef' }
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.attempts).toBe(1);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fail when content exceeds 2000 chars', async () => {
+      const parsed = provider.parseUrl('discord://123456/abcdef');
+      const result = await provider.send(
+        { title: 'Test', body: 'x'.repeat(2100) },
+        { parsed, url: 'discord://123456/abcdef' }
+      );
+      expect(result.success).toBe(false);
+      expect(result.error?.message).toMatch(/2000/);
+    });
+
+    it('should fail when embed description exceeds 4096 chars', async () => {
+      const parsed = provider.parseUrl('discord://123456/abcdef');
+      const result = await provider.send(
+        {
+          body: 'x'.repeat(4200),
+          actions: [{ label: 'Visit', url: 'https://example.com' }],
+        },
+        { parsed, url: 'discord://123456/abcdef' }
+      );
+      expect(result.success).toBe(false);
+      expect(result.error?.message).toMatch(/4096/);
+    });
+
     it('should send without title', async () => {
       const parsed = provider.parseUrl('discord://123456/abcdef');
       const result = await provider.send(

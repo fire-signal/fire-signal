@@ -5,6 +5,7 @@ import {
   FSParsedUrl,
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * ntfy Provider - Self-hosted push notifications.
@@ -98,12 +99,12 @@ export class NtfyProvider extends BaseProvider {
     const url = `${protocol}://${parsed.hostname}${port}/${topic}`;
 
     const headers: Record<string, string> = {
-      'User-Agent': 'fire-signal/0.1.0',
+      'User-Agent': FS_USER_AGENT,
     };
 
     // Add title if present
     if (message.title) {
-      const hasNonAscii = /[^\x00-\x7F]/.test(message.title);
+      const hasNonAscii = /[\u0080-\uFFFF]/.test(message.title);
       if (hasNonAscii) {
         headers['X-Title'] = Buffer.from(message.title).toString('base64');
         headers['X-Encoding'] = 'base64';
@@ -138,18 +139,18 @@ export class NtfyProvider extends BaseProvider {
     }
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method: 'POST',
         headers,
         body: message.body,
       });
 
       if (!response.ok) {
-        return this.httpFailure('ntfy', response);
+        return this.httpFailure('ntfy', response, undefined, attempts);
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

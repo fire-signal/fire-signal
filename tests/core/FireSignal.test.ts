@@ -106,6 +106,73 @@ describe('FireSignal', () => {
     });
   });
 
+  describe('add() logging', () => {
+    it('should log redacted URL without credentials', () => {
+      const logger = vi.fn();
+      const fire = new FireSignal({ logger });
+      fire.add('mailto://user:pass@smtp.example.com');
+      const logged = logger.mock.calls.map((c) => c[0]).join('\n');
+      expect(logged).not.toContain('user:pass');
+      expect(logged).toContain('smtp.example.com');
+    });
+
+    it('should log redacted telegram URL without bot token', () => {
+      const logger = vi.fn();
+      const fire = new FireSignal({ logger });
+      fire.add('tgram://123456:ABC_secret/chatid');
+      const logged = logger.mock.calls.map((c) => c[0]).join('\n');
+      expect(logged).not.toContain('123456:ABC_secret');
+    });
+  });
+
+  describe('send() validation', () => {
+    it('should throw when body is empty', async () => {
+      const fire = new FireSignal({ logLevel: 'silent' });
+      fire.add('ntfy://ntfy.sh/test');
+      await expect(fire.send({ body: '   ' })).rejects.toThrow(
+        'Message body cannot be empty'
+      );
+    });
+
+    it('should throw when body is missing', async () => {
+      const fire = new FireSignal({ logLevel: 'silent' });
+      fire.add('ntfy://ntfy.sh/test');
+      await expect(
+        fire.send({} as unknown as FSMessage)
+      ).rejects.toThrow('Message body must be a string');
+    });
+  });
+
+  describe('providerConfig', () => {
+    it('should apply provider config to providers', () => {
+      const fire = new FireSignal({
+        providerConfig: { timeout: 1234, retries: 3 },
+      });
+      const provider = fire.getProvider('ntfy');
+      expect(provider).toBeDefined();
+    });
+
+    it('should apply retries from providerConfig through send', async () => {
+      const fetchSpy = vi
+        .fn()
+        .mockResolvedValueOnce(new Response('', { status: 500 }))
+        .mockResolvedValueOnce(new Response('', { status: 200 }));
+      vi.stubGlobal('fetch', fetchSpy);
+
+      const fire = new FireSignal({
+        logLevel: 'silent',
+        providerConfig: { retries: 1, retryDelay: 1 },
+      });
+      fire.add('ntfy://ntfy.sh/test');
+
+      const results = await fire.send({ title: 'Test', body: 'Hello' });
+
+      expect(results[0].success).toBe(true);
+      expect(results[0].attempts).toBe(2);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('getUrls()', () => {
     it('should return empty array when no URLs', () => {
       const fire = new FireSignal();

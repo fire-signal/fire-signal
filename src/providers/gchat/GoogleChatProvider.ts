@@ -5,6 +5,7 @@ import {
   FSParsedUrl,
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * Google Chat Provider - Workspace chat via webhooks.
@@ -90,21 +91,21 @@ export class GoogleChatProvider extends BaseProvider {
     const payload: Record<string, unknown> = { text };
 
     try {
-      const response = await fetch(webhookUrl, {
+      const { response, attempts } = await this.httpFetch(webhookUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'fire-signal/0.1.0',
+          'User-Agent': FS_USER_AGENT,
         },
         body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
-        return this.httpFailure('Google Chat', response);
+        return this.httpFailure('Google Chat', response, undefined, attempts);
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

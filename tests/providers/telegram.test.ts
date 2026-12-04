@@ -48,6 +48,16 @@ describe('TelegramBotProvider', () => {
       expect(result).toHaveProperty('success');
     });
 
+    it('should fail when message exceeds 4096 chars', async () => {
+      const parsed = provider.parseUrl('tgram://123456:ABC/987654');
+      const result = await provider.send(
+        { title: 'Test', body: 'x'.repeat(4200) },
+        { parsed, url: 'tgram://123456:ABC/987654' }
+      );
+      expect(result.success).toBe(false);
+      expect(result.error?.message).toMatch(/4096/);
+    });
+
     it('should send message with inline keyboard actions', async () => {
       const fetchSpy = mockGlobalFetch({ response: { ok: true, status: 200 } });
       const parsed = provider.parseUrl('tgram://123456:ABC/987654');

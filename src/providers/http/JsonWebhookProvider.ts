@@ -6,6 +6,7 @@ import {
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
 import { getHttpErrorDescription } from '../../utils/http-errors';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * JSON Webhook Provider - Generic JSON POST webhook.
@@ -72,11 +73,11 @@ export class JsonWebhookProvider extends BaseProvider {
     });
 
     try {
-      const response = await fetch(url, {
+      const { response, attempts } = await this.httpFetch(url, {
         method,
         headers: {
           'Content-Type': contentType,
-          'User-Agent': 'fire-signal/0.1.0',
+          'User-Agent': FS_USER_AGENT,
         },
         body,
       });
@@ -88,15 +89,19 @@ export class JsonWebhookProvider extends BaseProvider {
           response.status,
           errorDetails
         );
-        return this.failure(new Error(`JSON Webhook: ${errorDesc}`), {
-          status: response.status,
-          statusText: response.statusText,
-          text,
-        });
+        return this.failure(
+          new Error(`JSON Webhook: ${errorDesc}`),
+          {
+            status: response.status,
+            statusText: response.statusText,
+            text,
+          },
+          attempts
+        );
       }
 
       const responseData = await response.json().catch(() => ({}));
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

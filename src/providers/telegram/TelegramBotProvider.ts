@@ -6,6 +6,7 @@ import {
 } from '../base/Provider';
 import type { FSMessage } from '../../core/Message';
 import { getHttpErrorDescription } from '../../utils/http-errors';
+import { FS_USER_AGENT } from '../../version';
 
 /**
  * Telegram Bot Provider.
@@ -59,6 +60,15 @@ export class TelegramBotProvider extends BaseProvider {
       parsed.params.disable_notification
     );
 
+    const text = this.formatContent(message);
+    if (text.length > 4096) {
+      return this.failure(
+        new Error(
+          `Telegram message exceeds 4096 char limit (${text.length} chars)`
+        )
+      );
+    }
+
     try {
       // Send attachments first if present
       if (message.attachments && message.attachments.length > 0) {
@@ -87,9 +97,9 @@ export class TelegramBotProvider extends BaseProvider {
             formData.append('disable_notification', 'true');
           }
 
-          await fetch(docUrl, {
+          await this.httpFetch(docUrl, {
             method: 'POST',
-            headers: { 'User-Agent': 'fire-signal/0.1.0' },
+            headers: { 'User-Agent': FS_USER_AGENT },
             body: formData,
           });
         }
@@ -117,11 +127,11 @@ export class TelegramBotProvider extends BaseProvider {
       if (disablePreview === 'true') payload.disable_web_page_preview = true;
       if (disableNotification === 'true') payload.disable_notification = true;
 
-      const response = await fetch(apiUrl, {
+      const { response, attempts } = await this.httpFetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'User-Agent': 'fire-signal/0.1.0',
+          'User-Agent': FS_USER_AGENT,
         },
         body: JSON.stringify(payload),
       });
@@ -133,10 +143,14 @@ export class TelegramBotProvider extends BaseProvider {
           response.status,
           JSON.stringify(responseData)
         );
-        return this.failure(new Error(`Telegram: ${errorDesc}`), responseData);
+        return this.failure(
+          new Error(`Telegram: ${errorDesc}`),
+          responseData,
+          attempts
+        );
       }
 
-      return this.success(responseData);
+      return this.success(responseData, attempts);
     } catch (error) {
       return this.failure(
         error instanceof Error ? error : new Error(String(error))

@@ -15,6 +15,11 @@ updates:
       # Types must match the minimum supported runtime (engines: node >= 22.12)
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # TS 7 (Go compiler) drops the classic JS API that typescript-eslint
+      # (peer: typescript <6.1) and tsup's .d.ts build rely on. Revisit when
+      # typescript-eslint supports TS 7.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: 'github-actions'
     directory: '/'
